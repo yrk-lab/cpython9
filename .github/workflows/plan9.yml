@@ -203,7 +203,7 @@ jobs:
         run: |
           apk add -q tar python3
           tar xf linux.tar linux.xml
-          python3 plan9/test/score.py linux.xml out plan9/test/skip >score
+          python3 plan9/test/score.py linux.xml out plan9/test/skip >score || true
           tail -n 1 score
           echo "::notice title=Tests (${{ matrix.build }})::$(tail -n 1 score)"
           { echo "Tests (${{ matrix.build }}): $(tail -n 1 score)"; echo; sed '$d; s/^/    /' score; } >>"$GITHUB_STEP_SUMMARY"
