@@ -29,7 +29,7 @@ $B/6._freeze_module: ${CORE:%.c=$B/%.6} ${MODULES:%.c=$B/%.6} ${FREEZE:%.c=$B/%.
 	c++l -o $target $prereq
 
 $B/Python/frozen_modules/%.h: $B/6._freeze_module plan9/frozen
-	mkdir -p $B/Python/frozen_modules
+	mkdir -p $B/Python/frozen_modules || test -d $B/Python/frozen_modules
 	$B/6._freeze_module $stem `{awk '$1 == "'$stem'" {print $2}' plan9/frozen} $target
 
 # the interpreter, or a module built into it, and the defines that some
