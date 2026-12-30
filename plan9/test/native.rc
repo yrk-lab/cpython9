@@ -9,7 +9,7 @@
 rfork en
 NPROC=`{wc -l </dev/sysstat}
 name=`{basename $dir}
-mkdir -p /tmp/$name && bind $dir /tmp/$name || exit bind
+mkdir -p /tmp/$name && bind -c $dir /tmp/$name || exit bind
 cd /tmp/$name
 date
 mk -f plan9/mkfile install ROOT'='$dir/root || exit mk
