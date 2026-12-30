@@ -1,0 +1,9 @@
+#!/bin/rc
+# Link the cross built objects (plan9/Makefile, target build/link) on
+# 9front with c++l:
+#
+#	link.rc dir=/source
+rfork en
+cd $dir || exit dir
+c++l -o build/6.python `{cat build/link} || exit link
+exit ''

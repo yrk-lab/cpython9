@@ -9,7 +9,6 @@ workflows:
         - 'actions/setup-python@v7.0.0'
         - 'actions/upload-artifact@v7.0.1'
         - 're-actors/alls-green@v1.3.0'
-    '.github/workflows/cache-cleanup-codeql.yml': []
     '.github/workflows/jit.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-python@v7.0.0'
@@ -19,6 +18,10 @@ workflows:
     '.github/workflows/mypy.yml':
         - 'actions/checkout@v7.0.1'
         - 'astral-sh/setup-uv@v10.2.0'
+    '.github/workflows/plan9.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/download-artifact@v8.0.1'
+        - 'actions/upload-artifact@v7.0.1'
     '.github/workflows/require-pr-label.yml':
         - 'mheap/github-action-required-labels@v5.6.0'
     '.github/workflows/reusable-check-c-api-docs.yml':

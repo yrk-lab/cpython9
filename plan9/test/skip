@@ -1,0 +1,108 @@
+# Testcases that pass on Linux and not on Plan 9, for score.py: a
+# testcase's name, its class's or its module's, and why.
+
+# time.tzset is missing: cxx9 has no tzset() with POSIX TZ rules
+test.datetimetester.IranTest_Fast.test_system_transitions
+test.datetimetester.IranTest_Pure.test_system_transitions
+test.datetimetester.TestDateTimeTZ_Fast.test_astimezone
+test.datetimetester.TestDateTimeTZ_Fast.test_astimezone_default_eastern
+test.datetimetester.TestDateTimeTZ_Fast.test_astimezone_default_near_fold
+test.datetimetester.TestDateTimeTZ_Fast.test_astimezone_default_utc
+test.datetimetester.TestDateTimeTZ_Fast.test_microsecond_rounding
+test.datetimetester.TestDateTimeTZ_Fast.test_microsecond_rounding_decimal
+test.datetimetester.TestDateTimeTZ_Fast.test_microsecond_rounding_fraction
+test.datetimetester.TestDateTimeTZ_Fast.test_timestamp_naive
+test.datetimetester.TestDateTimeTZ_Pure.test_astimezone
+test.datetimetester.TestDateTimeTZ_Pure.test_astimezone_default_eastern
+test.datetimetester.TestDateTimeTZ_Pure.test_astimezone_default_near_fold
+test.datetimetester.TestDateTimeTZ_Pure.test_astimezone_default_utc
+test.datetimetester.TestDateTimeTZ_Pure.test_microsecond_rounding
+test.datetimetester.TestDateTimeTZ_Pure.test_microsecond_rounding_decimal
+test.datetimetester.TestDateTimeTZ_Pure.test_microsecond_rounding_fraction
+test.datetimetester.TestDateTimeTZ_Pure.test_timestamp_naive
+test.datetimetester.TestDateTime_Fast.test_astimezone
+test.datetimetester.TestDateTime_Fast.test_microsecond_rounding
+test.datetimetester.TestDateTime_Fast.test_microsecond_rounding_decimal
+test.datetimetester.TestDateTime_Fast.test_microsecond_rounding_fraction
+test.datetimetester.TestDateTime_Fast.test_timestamp_naive
+test.datetimetester.TestDateTime_Pure.test_astimezone
+test.datetimetester.TestDateTime_Pure.test_microsecond_rounding
+test.datetimetester.TestDateTime_Pure.test_microsecond_rounding_decimal
+test.datetimetester.TestDateTime_Pure.test_microsecond_rounding_fraction
+test.datetimetester.TestDateTime_Pure.test_timestamp_naive
+test.datetimetester.TestLocalTimeDisambiguation_Fast.test_astimezone
+test.datetimetester.TestLocalTimeDisambiguation_Fast.test_fromtimestamp
+test.datetimetester.TestLocalTimeDisambiguation_Fast.test_timestamp
+test.datetimetester.TestLocalTimeDisambiguation_Pure.test_astimezone
+test.datetimetester.TestLocalTimeDisambiguation_Pure.test_fromtimestamp
+test.datetimetester.TestLocalTimeDisambiguation_Pure.test_timestamp
+test.datetimetester.TestSubclassDateTime_Fast.test_astimezone
+test.datetimetester.TestSubclassDateTime_Fast.test_microsecond_rounding
+test.datetimetester.TestSubclassDateTime_Fast.test_microsecond_rounding_decimal
+test.datetimetester.TestSubclassDateTime_Fast.test_microsecond_rounding_fraction
+test.datetimetester.TestSubclassDateTime_Fast.test_timestamp_naive
+test.datetimetester.TestSubclassDateTime_Pure.test_astimezone
+test.datetimetester.TestSubclassDateTime_Pure.test_microsecond_rounding
+test.datetimetester.TestSubclassDateTime_Pure.test_microsecond_rounding_decimal
+test.datetimetester.TestSubclassDateTime_Pure.test_microsecond_rounding_fraction
+test.datetimetester.TestSubclassDateTime_Pure.test_timestamp_naive
+test.datetimetester.ZoneInfoTest_Fast.test_system_transitions
+test.datetimetester.ZoneInfoTest_Pure.test_system_transitions
+
+# no time zone database in /usr/share/zoneinfo
+test.datetimetester.IranTest_Fast.test_folds
+test.datetimetester.IranTest_Fast.test_gaps
+test.datetimetester.IranTest_Pure.test_folds
+test.datetimetester.IranTest_Pure.test_gaps
+test.datetimetester.ZoneInfoTest_Fast.test_folds
+test.datetimetester.ZoneInfoTest_Fast.test_gaps
+test.datetimetester.ZoneInfoTest_Pure.test_folds
+test.datetimetester.ZoneInfoTest_Pure.test_gaps
+
+# defined only on some systems: Plan 9 runs test_strftime_y2k_c99 instead
+test.datetimetester.TestDateTimeTZ_Fast.test_strftime_y2k
+test.datetimetester.TestDateTimeTZ_Pure.test_strftime_y2k
+test.datetimetester.TestDateTime_Fast.test_strftime_y2k
+test.datetimetester.TestDateTime_Pure.test_strftime_y2k
+test.datetimetester.TestDate_Fast.test_strftime_y2k
+test.datetimetester.TestDate_Pure.test_strftime_y2k
+test.datetimetester.TestSubclassDateTime_Fast.test_strftime_y2k
+test.datetimetester.TestSubclassDateTime_Pure.test_strftime_y2k
+
+# defined only where strftime handles the special formats, not on Plan 9
+test.datetimetester.TestTimeTZ_Fast.test_strftime_special
+test.datetimetester.TestTimeTZ_Pure.test_strftime_special
+test.datetimetester.TestTime_Fast.test_strftime_special
+test.datetimetester.TestTime_Pure.test_strftime_special
+
+# subinterpreters are not built yet
+test.datetimetester.ExtensionModuleTests_Fast.test_concurrent_initialization_subinterpreter
+test.test_struct.StructTest.test_endian_table_init_subinterpreters
+
+# the libm under cxx9: fma isn't fused, ldexp and log2 are inexact
+# near the limits
+test.test_cmath.CMathTests.test_specific_values
+test.test_math.FMATests.test_fma_infinities
+test.test_math.FMATests.test_fma_overflow
+test.test_math.FMATests.test_fma_single_round
+test.test_math.FMATests.test_fma_zero_result
+test.test_math.FMATests.test_random
+test.test_math.MathTests.testHypotAccuracy
+test.test_math.MathTests.testLdexp
+test.test_math.MathTests.testLdexp_denormal
+test.test_math.MathTests.test_mtestfile
+test.test_statistics.TestCorrelationAndCovariance.test_sqrtprod_helper_function_improved_accuracy
+
+# modules not built yet: _ctypes, zlib, multiprocessing, pty
+test.test_bytes.BytesTest.test_from_format
+test.test_codecs.TransformCodecTest.test_custom_zlib_error_is_noted
+test.test_re.ReTests.test_regression_gh94675
+test.test_builtin.PtyTests.test_input_no_stdout_fileno
+
+# Plan 9 reports an unlimited stack
+test.test_functools.TestLRUC.test_lru_recursion
+test.test_functools.TestLRUPy.test_lru_recursion
+
+# enum.rst's doctests need the Doc tree, which the package doesn't carry
+enum_rst [12]
+enum_rst [77]

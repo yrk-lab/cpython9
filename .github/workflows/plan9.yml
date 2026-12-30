@@ -1,0 +1,276 @@
+# python for 9front, for each change of the branch plan9 or a pull
+# request to it,
+# built twice and each package tested on 9front against Linux:
+#
+#	linux	python on Linux: the reference run of the tests, and the
+#		_freeze_module that the cross build freezes modules with
+#	cross	compiled on Linux by clang's last release (plan9/Makefile),
+#		linked on 9front
+#	native	on 9front, from the source bundle (plan9/source.sh), by
+#		the clang in p9vm's image (plan9/mkfile)
+#
+# On plan9, when plan9/release names a release that is not there yet and
+# both are well, publish the native package and the source bundle as
+# that release, with the lines for its entry in 9front's catalogue,
+# dist(1).
+name: plan9
+on:
+  push:
+    branches: [plan9]
+  pull_request:
+    branches: [plan9]
+permissions:
+  contents: read
+concurrency:
+  group: plan9-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: lists
+        run: |
+          # plan9/gen.py's lists must be the ones committed
+          python3 plan9/gen.py
+          git diff --exit-code plan9
+      - name: build
+        run: |
+          mkdir host
+          cd host
+          ../configure -q
+          make -j4 all Programs/_freeze_module
+      - name: test
+        run: |
+          cd host
+          # shellcheck disable=SC2046 # a word for each test
+          ./python -m test --junit-xml ../linux.xml $(cat ../plan9/test/coretests) || true
+          cd ..
+          tar cf linux.tar linux.xml -C host Programs/_freeze_module
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: linux
+          path: linux.tar
+          retention-days: 3
+
+  # compiled on Linux, from the source bundle and where native.rc
+  # builds; 6l and c++l are on 9front
+  cross:
+    needs: [linux, source]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: linux
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: source
+      - name: clang
+        run: |
+          mkdir clang
+          gh release download --repo yrk-lab/llvm-project \
+            --pattern 'clang-*-linux-amd64.tar.xz' -O - | tar xJ -C clang
+          # the headers and libraries it compiles for
+          docker create --name p9vm ghcr.io/yrk-lab/p9vm:next-clang
+          docker export p9vm | tar x --no-same-owner 9/sys/include 9/amd64/lib
+          docker rm p9vm
+      - name: compile
+        run: |
+          tar xf linux.tar
+          tar xzf python-*-src.tgz -C /tmp
+          dir=$(cd /tmp && echo python-*/)
+          cd /tmp/$dir
+          make -f plan9/Makefile -j4 T=$GITHUB_WORKSPACE/clang/bin R=$GITHUB_WORKSPACE/9 \
+            F=$GITHUB_WORKSPACE/Programs/_freeze_module B=build build/link
+          mv /tmp/$dir $GITHUB_WORKSPACE/src
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: objects
+          path: src/build
+          retention-days: 3
+
+  link:
+    needs: cross
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container: &clang
+      image: ghcr.io/yrk-lab/p9vm:next-clang
+      options: --device /dev/kvm --hostname ci
+      volumes:
+        - /home/runner/work/cpython9/cpython9:/vm/src
+    steps:
+      - &getsource
+        uses: actions/download-artifact@v8.0.1
+        with:
+          name: source
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: objects
+          path: build
+      - name: link on 9front
+        run: |
+          apk add -q gzip make tar
+          tar xzf python-*-src.tgz
+          dir=$(echo python-*/)
+          dir=${dir%/}
+          mv build "$dir/"
+          mem=4G cpus=4 timeout=1200 /p9vm/bin/run ci "src/$dir/plan9/test/link.rc" \
+            "dir=/mnt/host/src/$dir"
+          cd "$dir"
+          make -f plan9/Makefile B=build ROOT=root install
+          SOURCE_DATE_EPOCH=$(stat -c %Y plan9/release) plan9/pack.sh root ..
+      - &console
+        if: failure()
+        run: tail -n 40 /vm/out/console
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: package
+          path: python-*-9front-amd64.tgz
+
+  # the source bundle
+  source:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: plan9/source.sh .
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: source
+          path: python-*-src.tgz
+
+  native:
+    needs: source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    container: *clang
+    steps:
+      - *getsource
+      - name: build on 9front
+        run: |
+          apk add -q gzip tar
+          tar xzf python-*-src.tgz
+          dir=$(echo python-*/)
+          dir=${dir%/}
+          mem=8G cpus=4 timeout=17000 /p9vm/bin/run ci "src/$dir/plan9/test/native.rc" \
+            "dir=/mnt/host/src/$dir"
+          SOURCE_DATE_EPOCH=$(stat -c %Y "$dir/plan9/release") "$dir/plan9/pack.sh" "$dir/root" .
+      - *console
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: native
+          path: python-*-9front-amd64.tgz
+
+  # the core batch with each package, scored against Linux's run
+  test:
+    needs: [linux, link, native]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [package, native]
+    container:
+      image: ghcr.io/yrk-lab/p9vm:next
+      options: --device /dev/kvm --hostname ci
+      volumes:
+        - /home/runner/work/cpython9/cpython9:/vm/src
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: plan9
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: ${{ matrix.build }}
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: linux
+      - name: test on 9front
+        run: |
+          mem=6G cpus=4 timeout=6600 /p9vm/bin/run ci src/plan9/test/core.rc \
+            "pkg=/mnt/host/src/$(echo python-*-9front-amd64.tgz)" out=/mnt/host/src/out \
+            src=/mnt/host/src/plan9/test
+      - *console
+      - name: score
+        run: |
+          apk add -q tar python3
+          tar xf linux.tar linux.xml
+          python3 plan9/test/score.py linux.xml out plan9/test/skip >score || true
+          tail -n 1 score
+          echo "::notice title=Tests (${{ matrix.build }})::$(tail -n 1 score)"
+          { echo "Tests (${{ matrix.build }}): $(tail -n 1 score)"; echo; sed '$d; s/^/    /' score; } >>"$GITHUB_STEP_SUMMARY"
+          sed '$d' score | grep -q . && exit 1 || exit 0
+      - if: always()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: tests-${{ matrix.build }}
+          path: out
+
+  # only a note on the run: they differ when clang's release and the
+  # clang in p9vm's image are not the same
+  compare:
+    needs: [link, native]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          pattern: '{package,native}'
+      - run: |
+          for i in package native
+          do
+            mkdir "$i/root"
+            tar xzf "$i"/python-*-9front-amd64.tgz -C "$i/root"
+          done
+          if diff -rq package/root native/root >differ.txt
+          then
+            echo "::notice title=Packages::the native and the cross built one are identical"
+          else
+            cat differ.txt
+            echo "::notice title=Packages::$(wc -l <differ.txt) files differ between the native and the cross built one"
+            { echo "Native and cross built, these differ:"; echo; sed 's/^/    /' differ.txt; } >>"$GITHUB_STEP_SUMMARY"
+          fi
+
+  release:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: plan9
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: native
+      - *getsource
+      - name: publish
+        run: |
+          release=$(cat plan9/release)
+          tag=plan9-$release
+          if gh release view "$tag" >/dev/null 2>&1
+          then
+            echo "$tag is published already"
+            exit
+          fi
+          f=python-$release-9front-amd64.tgz
+          sum=$(sha256sum "$f" | cut -d ' ' -f 1)
+          cat >source <<EOF
+          tgz https://github.com/$GH_REPO/releases/download/$tag/$f sha256=$sum
+          release $release
+          EOF
+          gh release create "$tag" --target "$GITHUB_SHA" \
+            --title "python $release for 9front" --notes-file plan9/release.md \
+            "$f" python-$release-src.tgz source

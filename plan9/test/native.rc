@@ -1,0 +1,17 @@
+#!/bin/rc
+# Build python on 9front from the source bundle (plan9/source.sh) with
+# the clang package, and install it in the bundle's root, for pack.sh:
+#
+#	native.rc dir=/bundle/python-RELEASE
+#
+# It builds in /tmp/python-RELEASE, where CI's cross build does: the
+# objects name their sources' full paths.
+rfork en
+NPROC=`{wc -l </dev/sysstat}
+name=`{basename $dir}
+mkdir -p /tmp/$name && bind -c $dir /tmp/$name || exit bind
+cd /tmp/$name
+date
+mk -f plan9/mkfile install ROOT'='$dir/root || exit mk
+date
+exit ''

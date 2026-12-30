@@ -1,0 +1,38 @@
+#!/bin/rc
+# Run the core batch (plan9/test/coretests) on 9front with python from a
+# package (plan9/pack.sh), each test file in a process of its own that
+# is killed after 10 minutes:
+#
+#	core.rc package.tgz outdir [this directory]
+#
+# outdir gets a junit file and a log for each, for score.py.  As p9vm
+# runs it, the names come from the environment: pkg, out and src.
+rfork en
+if(! ~ $#1 0)
+	pkg=$1
+if(! ~ $#2 0)
+	out=$2
+if(~ $#3 1)
+	src=$3
+if(~ $#src 0)
+	src=`{pwd}
+t=/tmp/python.$pid
+mkdir -p $t $out || exit mkdir
+@{cd $t && gunzip <$pkg | tar x} || exit unpack
+# as dist(1) binds them
+bind -a $t/amd64/bin /bin
+bind -a $t/sys/lib /sys/lib || exit bind
+
+cd /tmp
+python -c 'import sys; print(sys.version)' || exit python
+for(i in `{cat $src/coretests}){
+	python -m test --junit-xml $out/$i.xml $i >$out/$i.log >[2=1] &
+	pid=$apid
+	{sleep 600; echo kill >/proc/$pid/ctl} >[2]/dev/null &
+	dog=$apid
+	wait $pid
+	echo kill >/proc/$dog/note >[2]/dev/null
+	echo $i `{tail -1 $out/$i.log}
+}
+rm -rf $t
+exit ''
