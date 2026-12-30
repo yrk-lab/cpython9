@@ -54,7 +54,7 @@ A testcase that passes on Linux has to pass on Plan 9, unless
 plan9/test/skip says why it can't.  Both run the same Lib/test, one
 process for each test file on Plan 9:
 
-    python -m test --junit-xml linux.xml `cat plan9/test/core`
+    python -m test --junit-xml linux.xml `cat plan9/test/coretests`
     plan9/test/core.rc python-RELEASE-9front-amd64.tgz outdir
     python3 plan9/test/score.py linux.xml outdir plan9/test/skip
 

@@ -35,11 +35,11 @@ jobs:
           mkdir host
           cd host
           ../configure -q
-          make -j4 python Programs/_freeze_module
+          make -j4 all Programs/_freeze_module
       - name: test
         run: |
           cd host
-          ./python -m test --junit-xml ../linux.xml $(cat ../plan9/test/core) || true
+          ./python -m test --junit-xml ../linux.xml $(cat ../plan9/test/coretests) || true
           cd ..
           tar cf linux.tar linux.xml -C host Programs/_freeze_module
       - uses: actions/upload-artifact@v7
