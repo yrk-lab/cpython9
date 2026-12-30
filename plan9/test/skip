@@ -1,0 +1,2 @@
+# Testcases that pass on Linux and not on Plan 9, for score.py: a
+# testcase's name, its class's or its module's, and why.

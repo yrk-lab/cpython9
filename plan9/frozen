@@ -1,0 +1,26 @@
+# The modules python starts with, frozen into it: name and source.
+getpath Modules/getpath.py
+importlib._bootstrap Lib/importlib/_bootstrap.py
+importlib._bootstrap_external Lib/importlib/_bootstrap_external.py
+zipimport Lib/zipimport.py
+abc Lib/abc.py
+codecs Lib/codecs.py
+io Lib/io.py
+_collections_abc Lib/_collections_abc.py
+_sitebuiltins Lib/_sitebuiltins.py
+genericpath Lib/genericpath.py
+ntpath Lib/ntpath.py
+posixpath Lib/posixpath.py
+os Lib/os.py
+site Lib/site.py
+stat Lib/stat.py
+linecache Lib/linecache.py
+importlib.util Lib/importlib/util.py
+importlib.machinery Lib/importlib/machinery.py
+runpy Lib/runpy.py
+__hello__ Lib/__hello__.py
+__phello__ Lib/__phello__/__init__.py
+__phello__.ham Lib/__phello__/ham/__init__.py
+__phello__.ham.eggs Lib/__phello__/ham/eggs.py
+__phello__.spam Lib/__phello__/spam.py
+frozen_only Tools/freeze/flag.py
