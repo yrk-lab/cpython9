@@ -36,7 +36,7 @@ jobs:
         run: |
           # plan9/gen.py's lists must be the ones committed
           python3 plan9/gen.py
-          git diff --exit-code plan9
+          git diff --exit-code -- plan9
       - name: build
         run: |
           mkdir host
