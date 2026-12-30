@@ -69,6 +69,55 @@ run says whether it did.  On the branch plan9, a new release in
 plan9/release is published with the native package, the source bundle
 and the lines for its catalogue entry.
 
+## Keeping up with CPython
+
+The branches:
+
+    main    CPython's releases, one commit each, the tree of its tag
+            without its history
+    plan9   main with the port: what CPython could take, then plan9/
+            and .github/workflows/plan9.yml
+
+A new release goes on main as a commit whose parent is the last one,
+so that git can merge it into plan9.  For 3.15.4:
+
+    git fetch origin main
+    git fetch --depth 1 https://github.com/python/cpython tag v3.15.4
+    c=`git commit-tree 'v3.15.4^{tree}' -p origin/main -m 'CPython 3.15.4'`
+    git push origin $c:main
+
+Then, on a branch off plan9 and as a pull request into it:
+
+    git merge main
+
+and go over what the port copies from CPython by hand, against the new
+release's own build:
+
+- plan9/files: the C files in Makefile.pre.in's lists (PARSER_OBJS,
+  OBJECT_OBJS, PYTHON_OBJS, MODULE_OBJS) and the modules' in
+  Modules/Setup.bootstrap.in and Modules/Setup.stdlib.in, the test
+  suite's too
+- plan9/frozen: FROZEN_FILES_IN in Makefile.pre.in, and getpath
+- plan9/config.c: a module added to or gone from plan9/files
+- plan9/pyconfig.h: pyconfig.h.in's new and removed names; a Linux
+  build's pyconfig.h says what the name means, cxx9 whether Plan 9
+  has it
+- plan9/_sysconfigdata__plan9_.py: python3 plan9/mksysconfig.py
+- plan9/test/coretests: still the core batch?
+- plan9/release: the new version, with -1
+
+A new minor version (3.16) changes 3.15 also in plan9/mkfile,
+plan9/Makefile and plan9/mksysconfig.py (VERSION and the library's
+directory) and in this file.
+
+Build both ways, run the core batch against Linux's run of the same
+release, and merge when CI passes; the release then publishes itself.
+
+A change of CPython's own files that the port needs goes on its own
+branch off main, as a pull request into main, so that it stays one
+that could go to CPython; the port's pull request into plan9 then
+merges that branch with the rest.
+
 ## Not yet
 
 Threads beyond the basics, sockets, zlib and the other modules over
