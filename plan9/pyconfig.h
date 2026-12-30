@@ -2049,7 +2049,7 @@
 /* #undef _BSD_SOURCE */
 
 /* Define on Darwin to activate all library features */
-/* #undef _DARWIN_C_SOURCE */
+#define _DARWIN_C_SOURCE 1
 
 /* This must be set to 64 on some systems to enable large file support. */
 #define _FILE_OFFSET_BITS 64
@@ -2180,9 +2180,3 @@
 
 #endif /*Py_PYCONFIG_H*/
 
-
-/* #undef HAVE_LIBREADLINE */
-
-/* #undef HAVE_LIBB2 */
-
-/* #undef HAVE_LIBUUID */

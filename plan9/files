@@ -1,7 +1,10 @@
-# The C files of python for Plan 9, for plan9/mkfile and plan9/Makefile:
-# CORE, the interpreter, and MODULES, the modules built into it (with
-# the test suite's), but for those that differ between python and
-# _freeze_module, which freezes the modules python starts with.
+# Made by plan9/gen.py from Makefile.pre.in and Modules/Setup*:
+# CORE, the interpreter, and MODULES, the modules built into it
+# (with the test suite's); PYTHON and FREEZE, the files that differ
+# between python and _freeze_module, which freezes the modules
+# python starts with.
+
+VERSION=3.15
 
 CORE=\
 	Modules/gcmodule.c \
@@ -136,6 +139,7 @@ CORE=\
 	Python/optimizer_symbols.c \
 	Python/parking_lot.c \
 	Python/pathconfig.c \
+	Python/perf_jit_trampoline.c \
 	Python/perf_trampoline.c \
 	Python/preconfig.c \
 	Python/pyarena.c \
@@ -168,72 +172,76 @@ CORE=\
 	plan9/config.c
 
 MODULES=\
-	Modules/_abc.c \
-	Modules/_asynciomodule.c \
+	Modules/atexitmodule.c \
+	Modules/faulthandler.c \
+	Modules/posixmodule.c \
+	Modules/signalmodule.c \
+	Modules/_tracemalloc.c \
+	Modules/_suggestions.c \
+	Modules/_datetimemodule.c \
 	Modules/_codecsmodule.c \
 	Modules/_collectionsmodule.c \
-	Modules/_datetimemodule.c \
-	Modules/_functoolsmodule.c \
+	Modules/errnomodule.c \
 	Modules/_io/_iomodule.c \
-	Modules/_io/bufferedio.c \
-	Modules/_io/bytesio.c \
-	Modules/_io/fileio.c \
 	Modules/_io/iobase.c \
-	Modules/_io/stringio.c \
+	Modules/_io/fileio.c \
+	Modules/_io/bytesio.c \
+	Modules/_io/bufferedio.c \
 	Modules/_io/textio.c \
-	Modules/_localemodule.c \
-	Modules/_opcode.c \
-	Modules/_operator.c \
+	Modules/_io/stringio.c \
+	Modules/itertoolsmodule.c \
 	Modules/_sre/sre.c \
-	Modules/_stat.c \
-	Modules/_suggestions.c \
 	Modules/_sysconfig.c \
 	Modules/_threadmodule.c \
-	Modules/_tracemalloc.c \
+	Modules/timemodule.c \
 	Modules/_typesmodule.c \
 	Modules/_typingmodule.c \
 	Modules/_weakref.c \
-	Modules/atexitmodule.c \
-	Modules/errnomodule.c \
-	Modules/faulthandler.c \
-	Modules/itertoolsmodule.c \
-	Modules/posixmodule.c \
-	Modules/signalmodule.c \
+	Modules/_abc.c \
+	Modules/_functoolsmodule.c \
+	Modules/_localemodule.c \
+	Modules/_opcode.c \
+	Modules/_operator.c \
+	Modules/_stat.c \
 	Modules/symtablemodule.c \
-	Modules/timemodule.c \
-	Modules/resource.c \
-	Modules/socketmodule.c \
-	Modules/pyexpat.c \
-	Modules/expat/xmlparse.c \
-	Modules/expat/xmlrole.c \
-	Modules/expat/xmltok.c \
-	Modules/expat/xcs.c \
-	Modules/_elementtree.c \
-	Modules/selectmodule.c \
-	Modules/_posixsubprocess.c \
+	Modules/arraymodule.c \
 	Modules/_bisectmodule.c \
 	Modules/_csv.c \
-	Modules/_hacl/Hacl_HMAC.c \
-	Modules/_hacl/Hacl_Hash_Blake2b.c \
-	Modules/_hacl/Hacl_Hash_Blake2s.c \
-	Modules/_hacl/Hacl_Hash_MD5.c \
-	Modules/_hacl/Hacl_Hash_SHA1.c \
-	Modules/_hacl/Hacl_Hash_SHA2.c \
-	Modules/_hacl/Hacl_Hash_SHA3.c \
-	Modules/_hacl/Hacl_Streaming_HMAC.c \
-	Modules/_hacl/Lib_Memzero0.c \
 	Modules/_heapqmodule.c \
 	Modules/_json.c \
 	Modules/_lsprof.c \
+	Modules/rotatingtree.c \
+	Modules/mathintegermodule.c \
 	Modules/_pickle.c \
 	Modules/_queuemodule.c \
 	Modules/_randommodule.c \
-	Modules/_statisticsmodule.c \
 	Modules/_struct.c \
 	Modules/_zoneinfo.c \
-	Modules/arraymodule.c \
+	Modules/mathmodule.c \
+	Modules/cmathmodule.c \
+	Modules/_statisticsmodule.c \
 	Modules/binascii.c \
+	Modules/md5module.c \
+	Modules/_hacl/Hacl_Hash_MD5.c \
+	Modules/sha1module.c \
+	Modules/_hacl/Hacl_Hash_SHA1.c \
+	Modules/sha2module.c \
+	Modules/_hacl/Hacl_Hash_SHA2.c \
+	Modules/sha3module.c \
+	Modules/_hacl/Hacl_Hash_SHA3.c \
 	Modules/blake2module.c \
+	Modules/_hacl/Hacl_Hash_Blake2s.c \
+	Modules/_hacl/Hacl_Hash_Blake2b.c \
+	Modules/_hacl/Lib_Memzero0.c \
+	Modules/hmacmodule.c \
+	Modules/_hacl/Hacl_HMAC.c \
+	Modules/_hacl/Hacl_Streaming_HMAC.c \
+	Modules/pyexpat.c \
+	Modules/expat/xcs.c \
+	Modules/expat/xmlparse.c \
+	Modules/expat/xmlrole.c \
+	Modules/expat/xmltok.c \
+	Modules/_elementtree.c \
 	Modules/cjkcodecs/_codecs_cn.c \
 	Modules/cjkcodecs/_codecs_hk.c \
 	Modules/cjkcodecs/_codecs_iso2022.c \
@@ -241,16 +249,11 @@ MODULES=\
 	Modules/cjkcodecs/_codecs_kr.c \
 	Modules/cjkcodecs/_codecs_tw.c \
 	Modules/cjkcodecs/multibytecodec.c \
-	Modules/cmathmodule.c \
-	Modules/hmacmodule.c \
-	Modules/mathintegermodule.c \
-	Modules/mathmodule.c \
-	Modules/md5module.c \
-	Modules/rotatingtree.c \
-	Modules/sha1module.c \
-	Modules/sha2module.c \
-	Modules/sha3module.c \
 	Modules/unicodedata.c \
+	Modules/_posixsubprocess.c \
+	Modules/resource.c \
+	Modules/selectmodule.c \
+	Modules/socketmodule.c \
 	Modules/_testbuffer.c \
 	Modules/_testinternalcapi.c \
 	Modules/_testinternalcapi/test_lock.c \
@@ -330,7 +333,8 @@ MODULES=\
 	Modules/_testlimitedcapi/weakref.c \
 	Modules/_testlimitedcapi/run.c \
 	Modules/_testlimitedcapi/type.c \
-	Modules/_testlimitedcapi/build.c
+	Modules/_testlimitedcapi/build.c \
+	Modules/_asynciomodule.c
 
-PYTHON=Programs/python.c Python/frozen.c Modules/getpath.c
+PYTHON=Programs/python.c Modules/getpath.c Python/frozen.c
 FREEZE=Programs/_freeze_module.c Modules/getpath_noop.c

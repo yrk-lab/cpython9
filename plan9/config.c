@@ -1,4 +1,6 @@
-/* The built-in modules: Modules/config.c.in, filled in by hand for Plan 9 */
+/* Module configuration */
+
+/* Made by plan9/gen.py from Modules/config.c.in */
 
 /* This file contains the table of built-in modules.
    See create_builtin() in import.c. */
@@ -10,7 +12,6 @@ extern "C" {
 #endif
 
 
-extern PyObject* PyInit__asyncio(void);
 extern PyObject* PyInit_atexit(void);
 extern PyObject* PyInit_faulthandler(void);
 extern PyObject* PyInit_posix(void);
@@ -37,17 +38,6 @@ extern PyObject* PyInit__opcode(void);
 extern PyObject* PyInit__operator(void);
 extern PyObject* PyInit__stat(void);
 extern PyObject* PyInit__symtable(void);
-extern PyObject* PyInit_resource(void);
-/* the test suite's */
-extern PyObject* PyInit__testbuffer(void);
-extern PyObject* PyInit__testcapi(void);
-extern PyObject* PyInit__testinternalcapi(void);
-extern PyObject* PyInit__testlimitedcapi(void);
-extern PyObject* PyInit__socket(void);
-extern PyObject* PyInit_pyexpat(void);
-extern PyObject* PyInit__elementtree(void);
-extern PyObject* PyInit_select(void);
-extern PyObject* PyInit__posixsubprocess(void);
 extern PyObject* PyInit_array(void);
 extern PyObject* PyInit__bisect(void);
 extern PyObject* PyInit__csv(void);
@@ -64,13 +54,14 @@ extern PyObject* PyInit_math(void);
 extern PyObject* PyInit_cmath(void);
 extern PyObject* PyInit__statistics(void);
 extern PyObject* PyInit_binascii(void);
-extern PyObject* PyInit_unicodedata(void);
 extern PyObject* PyInit__md5(void);
 extern PyObject* PyInit__sha1(void);
 extern PyObject* PyInit__sha2(void);
 extern PyObject* PyInit__sha3(void);
 extern PyObject* PyInit__blake2(void);
 extern PyObject* PyInit__hmac(void);
+extern PyObject* PyInit_pyexpat(void);
+extern PyObject* PyInit__elementtree(void);
 extern PyObject* PyInit__codecs_cn(void);
 extern PyObject* PyInit__codecs_hk(void);
 extern PyObject* PyInit__codecs_iso2022(void);
@@ -78,6 +69,16 @@ extern PyObject* PyInit__codecs_jp(void);
 extern PyObject* PyInit__codecs_kr(void);
 extern PyObject* PyInit__codecs_tw(void);
 extern PyObject* PyInit__multibytecodec(void);
+extern PyObject* PyInit_unicodedata(void);
+extern PyObject* PyInit__posixsubprocess(void);
+extern PyObject* PyInit_resource(void);
+extern PyObject* PyInit_select(void);
+extern PyObject* PyInit__socket(void);
+extern PyObject* PyInit__testbuffer(void);
+extern PyObject* PyInit__testinternalcapi(void);
+extern PyObject* PyInit__testcapi(void);
+extern PyObject* PyInit__testlimitedcapi(void);
+extern PyObject* PyInit__asyncio(void);
 
 /* -- ADDMODULE MARKER 1 -- */
 
@@ -92,7 +93,6 @@ extern PyObject* PyInit__string(void);
 
 struct _inittab _PyImport_Inittab[] = {
 
-    {"_asyncio", PyInit__asyncio},
     {"atexit", PyInit_atexit},
     {"faulthandler", PyInit_faulthandler},
     {"posix", PyInit_posix},
@@ -119,16 +119,6 @@ struct _inittab _PyImport_Inittab[] = {
     {"_operator", PyInit__operator},
     {"_stat", PyInit__stat},
     {"_symtable", PyInit__symtable},
-    {"resource", PyInit_resource},
-    {"_testbuffer", PyInit__testbuffer},
-    {"_testcapi", PyInit__testcapi},
-    {"_testinternalcapi", PyInit__testinternalcapi},
-    {"_testlimitedcapi", PyInit__testlimitedcapi},
-    {"_socket", PyInit__socket},
-    {"pyexpat", PyInit_pyexpat},
-    {"_elementtree", PyInit__elementtree},
-    {"select", PyInit_select},
-    {"_posixsubprocess", PyInit__posixsubprocess},
     {"array", PyInit_array},
     {"_bisect", PyInit__bisect},
     {"_csv", PyInit__csv},
@@ -145,13 +135,14 @@ struct _inittab _PyImport_Inittab[] = {
     {"cmath", PyInit_cmath},
     {"_statistics", PyInit__statistics},
     {"binascii", PyInit_binascii},
-    {"unicodedata", PyInit_unicodedata},
     {"_md5", PyInit__md5},
     {"_sha1", PyInit__sha1},
     {"_sha2", PyInit__sha2},
     {"_sha3", PyInit__sha3},
     {"_blake2", PyInit__blake2},
     {"_hmac", PyInit__hmac},
+    {"pyexpat", PyInit_pyexpat},
+    {"_elementtree", PyInit__elementtree},
     {"_codecs_cn", PyInit__codecs_cn},
     {"_codecs_hk", PyInit__codecs_hk},
     {"_codecs_iso2022", PyInit__codecs_iso2022},
@@ -159,6 +150,16 @@ struct _inittab _PyImport_Inittab[] = {
     {"_codecs_kr", PyInit__codecs_kr},
     {"_codecs_tw", PyInit__codecs_tw},
     {"_multibytecodec", PyInit__multibytecodec},
+    {"unicodedata", PyInit_unicodedata},
+    {"_posixsubprocess", PyInit__posixsubprocess},
+    {"resource", PyInit_resource},
+    {"select", PyInit_select},
+    {"_socket", PyInit__socket},
+    {"_testbuffer", PyInit__testbuffer},
+    {"_testinternalcapi", PyInit__testinternalcapi},
+    {"_testcapi", PyInit__testcapi},
+    {"_testlimitedcapi", PyInit__testlimitedcapi},
+    {"_asyncio", PyInit__asyncio},
 
 /* -- ADDMODULE MARKER 2 -- */
 

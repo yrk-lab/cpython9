@@ -9,22 +9,34 @@ written in C is built into it.
 
 ## Files
 
-    plan9/files         the C files: the interpreter, its modules (with
-                        the test suite's), and those that differ
-                        between python and _freeze_module
-    plan9/frozen        the modules python starts with, frozen into it
-    plan9/pyconfig.h    the configuration, kept by hand from a Linux
-                        build's, with what cxx9 has
-    plan9/config.c      the table of built-in modules
-    plan9/_sysconfigdata__plan9_.py
-                        sysconfig's build variables, made from
-                        pyconfig.h by plan9/mksysconfig.py
+What the port chooses, kept by hand:
+
+    plan9/setup         configure's answers for Makefile.pre.in, and
+                        the modules left out, each with why
+    plan9/defines       configure's answers for pyconfig.h: what Plan 9
+                        (cxx9) has
+    plan9/release       the release: CPython's version and a count
     plan9/mkfile        the build on 9front
     plan9/Makefile      the cross build on Linux
     plan9/pack.sh       the package, for 9front's catalogue (dist(1))
     plan9/source.sh     the source bundle, which builds with mk alone
-    plan9/release       the release: CPython's version and a count
     plan9/test          the core batch of tests and its scoring
+
+What plan9/gen.py makes from those and CPython's own build files
+(Makefile.pre.in, Modules/Setup*.in, Modules/config.c.in,
+pyconfig.h.in, Tools/build/freeze_modules.py):
+
+    plan9/files         the version and the C files: the interpreter,
+                        its modules (with the test suite's), and those
+                        that differ between python and _freeze_module
+    plan9/frozen        the modules python starts with, frozen into it
+    plan9/config.c      the table of built-in modules
+    plan9/pyconfig.h    the configuration
+    plan9/_sysconfigdata__plan9_.py
+                        sysconfig's build variables
+
+They are committed, so that a build needs no python; CI fails when they
+are not what gen.py makes.
 
 ## Building
 
@@ -90,28 +102,24 @@ Then, on a branch off plan9 and as a pull request into it:
 
     git merge main
 
-and go over what the port copies from CPython by hand, against the new
-release's own build:
+and make the lists again:
 
-- plan9/files: the C files in Makefile.pre.in's lists (PARSER_OBJS,
-  OBJECT_OBJS, PYTHON_OBJS, MODULE_OBJS) and the modules' in
-  Modules/Setup.bootstrap.in and Modules/Setup.stdlib.in, the test
-  suite's too
-- plan9/frozen: FROZEN_FILES_IN in Makefile.pre.in, and getpath
-- plan9/config.c: a module added to or gone from plan9/files
-- plan9/pyconfig.h: pyconfig.h.in's new and removed names; a Linux
-  build's pyconfig.h says what the name means, cxx9 whether Plan 9
-  has it
-- plan9/_sysconfigdata__plan9_.py: python3 plan9/mksysconfig.py
-- plan9/test/coretests: still the core batch?
-- plan9/release: the new version, with -1
+    python3 plan9/gen.py
+    git diff plan9
 
-A new minor version (3.16) changes 3.15 also in plan9/mkfile,
-plan9/Makefile and plan9/mksysconfig.py (VERSION and the library's
-directory) and in this file.
+gen.py says what is new and what is gone, and the diff shows the rest:
 
-Build both ways, run the core batch against Linux's run of the same
-release, and merge when CI passes; the release then publishes itself.
+- a new module is built in; if it can't be, plan9/setup leaves it out
+  and says why
+- a name gone from pyconfig.h.in is to go from plan9/defines
+- a new name in pyconfig.h.in stays undefined; if Plan 9 has it, a
+  Linux build's pyconfig.h says what to put in plan9/defines
+- plan9/release is to name the new version, with -1
+
+Then build both ways, run the core batch against Linux's run of the
+same release, and merge when CI passes; the release then publishes
+itself.  A new minor version needs nothing more: the version comes
+from Include/patchlevel.h.
 
 A change of CPython's own files that the port needs goes on its own
 branch off main, as a pull request into main, so that it stays one

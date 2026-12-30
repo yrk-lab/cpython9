@@ -32,6 +32,11 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      - name: lists
+        run: |
+          # plan9/gen.py's lists must be the ones committed
+          python3 plan9/gen.py
+          git diff --exit-code plan9
       - name: build
         run: |
           mkdir host

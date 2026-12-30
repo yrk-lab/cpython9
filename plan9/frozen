@@ -1,4 +1,5 @@
-# The modules python starts with, frozen into it: name and source.
+# Made by plan9/gen.py: the modules python starts with, frozen
+# into it: name and source.
 getpath Modules/getpath.py
 importlib._bootstrap Lib/importlib/_bootstrap.py
 importlib._bootstrap_external Lib/importlib/_bootstrap_external.py

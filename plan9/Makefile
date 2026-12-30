@@ -22,7 +22,7 @@ CFLAGS=-O2 -std=c11 -fno-strict-overflow -DNDEBUG \
 	-Iplan9 -IInclude -IInclude/internal -IModules/_hacl -IModules/_hacl/include \
 	-IModules/expat -I$(B) -I$(B)/Python -I$(R)/sys/include/clang/kencc-c++/c
 GETPATH=-DPYTHONPATH='""' -DPREFIX='"/sys"' -DEXEC_PREFIX='"/sys"' \
-	-DVERSION='"3.15"' -DVPATH='""' -DPLATLIBDIR='"lib"' -DPYTHONFRAMEWORK='""'
+	-DVERSION='"$(VERSION)"' -DVPATH='""' -DPLATLIBDIR='"lib"' -DPYTHONFRAMEWORK='""'
 
 # what c++l would make: python starts threads
 OBJS=$(patsubst %.c,$(B)/%.6,$(CORE) $(MODULES) $(PYTHON) plan9/threads.c)
@@ -58,7 +58,7 @@ $(B)/Modules/getbuildinfo.6: DEFS=-DGITVERSION='""' -DGITTAG='""' -DGITBRANCH='"
 
 # python and its library, in ROOT, as plan9/mkfile installs them
 ROOT=root
-LIB=$(ROOT)/sys/lib/python3.15
+LIB=$(ROOT)/sys/lib/python$(VERSION)
 install:
 	mkdir -p $(ROOT)/amd64/bin $(LIB)/lib-dynload
 	cp $(B)/6.python $(ROOT)/amd64/bin/python

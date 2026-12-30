@@ -1,0 +1,43 @@
+# What configure decides for Plan 9, for plan9/gen.py to make plan9/files
+# and plan9/config.c from Makefile.pre.in and Modules/Setup*.in.
+
+# Makefile.pre.in's @NAME@ values; a name not here is empty.
+DYNLOADFILE=dynload_stub.o
+LIBHACL_LDEPS_LIBTYPE=SHARED
+LIBEXPAT_INTERNAL=$(LIBEXPAT_OBJS)
+
+# The modules of Modules/Setup*.in that python for Plan 9 leaves out, and
+# why.  The others are built in; there are no shared ones.
+-pwd			Plan 9 has no password file
+-grp			nor a group file
+-fcntl			no fcntl in cxx9 yet
+-mmap			Plan 9 has no mmap
+-termios		Plan 9 has no terminal modes
+-syslog			Plan 9 has no syslog
+-readline		needs GNU readline
+-_curses		needs curses
+-_curses_panel		needs curses
+-_dbm			needs ndbm
+-_gdbm			needs gdbm
+-_decimal		needs libmpdec, not built yet
+-_bz2			needs libbz2, not built yet
+-_lzma			needs liblzma, not built yet
+-_zstd			needs libzstd, not built yet
+-zlib			needs zlib, not built yet
+-_ctypes		needs libffi
+-_sqlite3		needs SQLite, not built yet
+-_ssl			needs OpenSSL; libsec later
+-_hashlib		needs OpenSSL; HACL* has the hashes
+-_uuid			needs libuuid
+-_tkinter		needs Tk
+-_scproxy		macOS only
+-_remote_debugging	reads other processes the Linux and macOS way
+-_posixshmem		Plan 9 has no POSIX shared memory
+-_multiprocessing	needs POSIX semaphores
+-_interpreters		subinterpreters not tried yet
+-_interpchannels	subinterpreters not tried yet
+-_interpqueues		subinterpreters not tried yet
+-_testclinic		not tried yet
+-_testclinic_limited	not tried yet
+-xxsubtype		an example
+-_xxtestfuzz		fuzzing
