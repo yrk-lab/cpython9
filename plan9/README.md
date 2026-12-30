@@ -1,6 +1,6 @@
 # CPython on Plan 9
 
-This branch builds CPython for 9front amd64 with clang's kencc mode
+The branch plan9 builds CPython for 9front amd64 with clang's kencc mode
 (the llvm-project fork, branch plan9) over cxx9, the C library that
 gives ISO C and POSIX over Plan 9's own libc.  The objects are .6
 files and 6l links them with the system's libraries, so python is an
@@ -65,9 +65,9 @@ clang's last release and on 9front from the source bundle by the clang
 in p9vm's image, and runs the core batch with each package.  Both
 build in /tmp/python-RELEASE, as the objects name their sources' full
 paths: the same compiler makes the same package, and a note on the
-run says whether it did.  On main, a new release in plan9/release is
-published with the native package, the source bundle and the lines for
-its catalogue entry.
+run says whether it did.  On the branch plan9, a new release in
+plan9/release is published with the native package, the source bundle
+and the lines for its catalogue entry.
 
 ## Not yet
 

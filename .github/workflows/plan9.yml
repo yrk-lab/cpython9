@@ -1,4 +1,5 @@
-# python for 9front, for each change of main or a pull request to it,
+# python for 9front, for each change of the branch plan9 or a pull
+# request to it,
 # built twice and each package tested on 9front against Linux:
 #
 #	linux	python on Linux: the reference run of the tests, and the
@@ -8,16 +9,16 @@
 #	native	on 9front, from the source bundle (plan9/source.sh), by
 #		the clang in p9vm's image (plan9/mkfile)
 #
-# On main, when plan9/release names a release that is not there yet and
+# On plan9, when plan9/release names a release that is not there yet and
 # both are well, publish the native package and the source bundle as
 # that release, with the lines for its entry in 9front's catalogue,
 # dist(1).
 name: plan9
 on:
   push:
-    branches: [main]
+    branches: [plan9]
   pull_request:
-    branches: [main]
+    branches: [plan9]
 permissions:
   contents: read
 concurrency:
